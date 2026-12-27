@@ -19,6 +19,19 @@ const npm = 'https://unpkg.com/@ivao';
 const olderThanRegulations =
   'Written in 2020-2021. The SO Regulations (S.1 to S.9) were rewritten in May 2026. Where they differ, use the Regulations and check with specops@ivao.aero.';
 
+// New pages in these parts of the wiki are added by themselves.
+export const watched = {
+  'home/ivao/': 'rules',
+  'home/specialoperations/': 'special-operations',
+  'home/publicrelations/': 'pr',
+  'home/events/': 'events',
+};
+// Every older page was looked at by hand, so only newer ones are added.
+export const watchedSince = '2026-12-27';
+// Never added: internal pages, and pages that are mostly about people.
+export const neverAdd = /internal|staff|team|role-description|\bLOA\b|test/i;
+export const wikiList = `https://wiki.ivao.aero/graphql?query=${encodeURIComponent('{pages{list(orderBy:CREATED,orderByDirection:DESC,limit:200,locale:"en"){path createdAt}}}')}`;
+
 export const topics = {
   rules: 'IVAO Rules, Regulations and policies',
   'special-operations': 'Special Operations instructions and guidance',

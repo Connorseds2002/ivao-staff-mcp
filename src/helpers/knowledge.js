@@ -2,7 +2,7 @@
 
 import fs from 'node:fs';
 
-import { pages } from '../sources.js';
+import { pages, topics } from '../sources.js';
 import { inMcp, readMarkdown } from './files.js';
 
 export const pageFile = ({ topic, name }) =>
@@ -19,13 +19,26 @@ export const readChecked = () =>
 export const writeChecked = (dates) =>
   fs.writeFileSync(checkedFile, `${JSON.stringify(dates, null, 2)}\n`);
 
+/** The pages in sources.js, plus new ones that the daily check added by itself. */
+export function allPages() {
+  const listed = new Set(pages.map(({ name }) => name));
+  const added = Object.keys(topics).flatMap((topic) =>
+    fs
+      .readdirSync(inMcp('knowledge', topic))
+      .map((file) => ({ topic, name: file.replace('.md', '') }))
+      .filter(({ name }) => !listed.has(name))
+      .map((page) => ({ ...page, url: readMarkdown(pageFile(page)).url })),
+  );
+  return [...pages, ...added];
+}
+
 let loaded;
 
 /** Every downloaded page. Kept in memory until forgetPages() is called. */
 export function getPages() {
   if (!loaded) {
     const checked = readChecked();
-    loaded = pages
+    loaded = allPages()
       .filter((page) => fs.existsSync(pageFile(page)))
       .map((page) => ({
         ...page,
@@ -156,9 +169,7 @@ export function findRules(query, limit = 10) {
 
   // The Rules and Regulations are binding, so they come before guidance.
   const rank = ([rule, { score, words: matched }]) =>
-    score *
-    (matched / words.length) *
-    (rule.page.topic === 'rules' ? 1.3 : 1);
+    score * (matched / words.length) * (rule.page.topic === 'rules' ? 1.3 : 1);
 
   return [...scores]
     .filter(([rule]) => rule.number || !isOnlyHeading(rule.text))

@@ -5,21 +5,38 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 
-import { brandFiles, pages } from '../sources.js';
+import {
+  brandFiles,
+  neverAdd,
+  watched,
+  watchedSince,
+  wikiList,
+} from '../sources.js';
 import { download, downloadPage } from './download.js';
 import { inMcp, readMarkdown, writeMarkdown } from './files.js';
 import { outdatedMentions } from './guides.js';
 import {
+  allPages,
   forgetPages,
   pageFile,
   readChecked,
   splitIntoRules,
   writeChecked,
 } from './knowledge.js';
+import { getNewestVersion } from './newest-version.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** Checks everything now, and returns a few lines saying what is new. */
+/** Gets the newest version of this MCP, and then the newest IVAO pages. */
+export async function getEverythingNew() {
+  const version = await getNewestVersion().catch(
+    (error) =>
+      `The newest version of this MCP could not be installed: ${error.message}`,
+  );
+  return [version, await updateEverything()].filter(Boolean).join('\n\n');
+}
+
+/** Checks the IVAO websites, and returns a few lines saying what is new. */
 export async function updateEverything() {
   const changed = [];
   const failed = [];
@@ -35,6 +52,11 @@ export async function updateEverything() {
       failed.push(`${name}: ${error.message}`);
     }
   };
+
+  let pages = allPages();
+  await attempt('new pages', async () => {
+    pages = [...pages, ...(await newPages(pages))];
+  });
 
   await fiveAtATime(pages, (page) =>
     attempt(page.name, async () => {
@@ -62,13 +84,15 @@ export async function updateEverything() {
     }),
   );
 
-  const total = pages.length + brandFiles.length;
+  const total = pages.length + brandFiles.length + 1;
   if (failed.length < total) checked.everything = today();
   writeChecked(checked);
   forgetPages();
 
   const list = (heading, lines) =>
-    lines.length ? [heading, ...lines.map((line) => `- ${line}`)].join('\n') : '';
+    lines.length
+      ? [heading, ...lines.map((line) => `- ${line}`)].join('\n')
+      : '';
   return [
     list('IVAO changed these since the last check:', changed),
     failed.length === total
@@ -88,9 +112,10 @@ let news = '';
  * seconds at most. After that the check carries on, and the next answer has the news.
  */
 export async function updateOnceADay() {
-  if (triedOn !== today() && readChecked().everything !== today()) {
+  const isDone = triedOn === today() || readChecked().everything === today();
+  if (!isDone && !process.env.IVAO_NO_CHECK) {
     triedOn = today();
-    const update = updateEverything()
+    const update = getEverythingNew()
       .catch((error) => `The daily check did not work: ${error.message}`)
       .then((result) => {
         news = result;
@@ -100,6 +125,29 @@ export async function updateOnceADay() {
   const latest = news;
   news = '';
   return latest;
+}
+
+/** Pages that were made on the wiki after `watchedSince` and aren't saved yet. */
+async function newPages(known) {
+  const answer = await (await download(wikiList)).json();
+  return answer.data.pages.list
+    .filter(({ createdAt }) => createdAt.slice(0, 10) >= watchedSince)
+    .filter(({ path: route }) => !neverAdd.test(route))
+    .flatMap(({ path: route }) => {
+      const part = Object.keys(watched).find((start) =>
+        route.startsWith(start),
+      );
+      if (!part) return [];
+      const name = route.slice(part.length).replaceAll('/', '-').toLowerCase();
+      return [
+        {
+          topic: watched[part],
+          name,
+          url: `https://wiki.ivao.aero/en/${route}`,
+        },
+      ];
+    })
+    .filter(({ url }) => !known.some((page) => page.url === url));
 }
 
 async function fiveAtATime(items, job) {

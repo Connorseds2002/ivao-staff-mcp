@@ -21,7 +21,10 @@ turndown.addRule('emoji pictures as text', {
 
 /** Fetches a link, and fails with a clear reason if it can't. */
 export async function download(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(30_000),
+    headers: { 'user-agent': 'page-reader/1.0' }, // Wikimedia wants a name here
+  });
   if (!response.ok) throw new Error(`the website answered ${response.status}`);
   return response;
 }
@@ -36,7 +39,9 @@ export async function downloadPage({ url, name, hide }) {
   else if (type.includes('html')) page = readHtml(await response.text(), url);
   else page = { text: await response.text() };
 
-  const text = tidy(hide ? page.text.replace(hide, '[see the page]') : page.text);
+  const text = tidy(
+    hide ? page.text.replace(hide, '[see the page]') : page.text,
+  );
   if (text.length < 100) throw new Error('the page came back empty');
 
   const firstHeading = text.match(/^#+ (.+)$/m)?.[1];
@@ -64,7 +69,8 @@ function readHtml(html, url) {
     `$1="${new URL(url).origin}/`,
   );
   return {
-    title: turndown.turndown(html.match(/<title>([^<|]+)/)?.[1] ?? '') || undefined,
+    title:
+      turndown.turndown(html.match(/<title>([^<|]+)/)?.[1] ?? '') || undefined,
     changed: html.match(
       /(?:updated-at="|modified_time" content=")([\d-]{10})/,
     )?.[1],
@@ -76,7 +82,8 @@ async function readPdf(data) {
   const pdf = await getDocumentProxy(new Uint8Array(data));
   const { text: sheets } = await extractText(pdf, { mergePages: false });
   const isChangeLogOrContents = (sheet) => /Amendments By|\.{20}/.test(sheet);
-  const pageHeader = /^(International Virtual|HQ Special|Special Operations HQ).*\n/gm;
+  const pageHeader =
+    /^(International Virtual|HQ Special|Special Operations HQ).*\n/gm;
   return {
     title: sheets[0]
       .match(/(Special Operations Instruction No \d).*\s+(\w.+)/)

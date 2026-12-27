@@ -3,7 +3,16 @@
 
 import fs from 'node:fs';
 
-import { box, move, picture, render, svg, widthOf, wrap, write } from './drawing.js';
+import {
+  box,
+  move,
+  picture,
+  render,
+  svg,
+  widthOf,
+  wrap,
+  write,
+} from './drawing.js';
 import { inMcp } from './files.js';
 
 // The sizes IVAO asks for. `covered` is the part at the top and bottom of an
@@ -32,7 +41,7 @@ export function drawBanner(banner, { width, height, covered = 0 }) {
   const logoHeight = Math.max(82 * scale, 62); // a division logo needs over 60px
   const logoTop = height - Math.max(edge, covered) - logoHeight;
 
-  const backdrop = drawBackdrop(banner.background, width, height, logoTop, logoHeight);
+  const backdrop = picture(banner.photo, width, height, 'xMidYMid slice');
   const logoOnDark = isDark(svg(width, height, backdrop), {
     left: edge / width,
     right: (edge + logoHeight * 3) / width,
@@ -58,7 +67,11 @@ export function drawBanner(banner, { width, height, covered = 0 }) {
     height,
     backdrop,
     move(edge, top + (room.height - block.height) / 3, block.drawing),
-    move(edge, logoTop, drawLogoRow(banner, logoHeight, room.width, logoOnDark)),
+    move(
+      edge,
+      logoTop,
+      drawLogoRow(banner, logoHeight, room.width, logoOnDark),
+    ),
   );
   return {
     png: render(drawing).asPng(),
@@ -107,9 +120,21 @@ function drawTitleBlock(banner, scale, maxWidth) {
   if (banner.kind === 'hq') {
     const labelWidth = widthOf('HQ EVENT', heading, 36 * scale);
     parts.push(
-      box(0, y, labelWidth + 110 * scale, 76 * scale, lightBlue, [corner, corner, 0, 0]),
+      box(0, y, labelWidth + 110 * scale, 76 * scale, lightBlue, [
+        corner,
+        corner,
+        0,
+        0,
+      ]),
       move(padding, y + 17 * scale, ivaoLogo('symbol', 42 * scale, 'white')),
-      write('HQ EVENT', 84 * scale, y + 38 * scale, heading, 36 * scale, 'white'),
+      write(
+        'HQ EVENT',
+        84 * scale,
+        y + 38 * scale,
+        heading,
+        36 * scale,
+        'white',
+      ),
     );
     y += 76 * scale;
   }
@@ -138,7 +163,14 @@ function drawTitleBlock(banner, scale, maxWidth) {
     for (const tag of row.tags) {
       parts.push(
         box(x, y, tag.width, 44 * scale, yellow, Array(4).fill(6 * scale)),
-        write(tag.label, x + 14 * scale, y + 22 * scale, body, 24 * scale, '#000'),
+        write(
+          tag.label,
+          x + 14 * scale,
+          y + 22 * scale,
+          body,
+          24 * scale,
+          '#000',
+        ),
       );
       x += tag.width + gap;
     }
@@ -154,7 +186,8 @@ function drawLogoRow({ kind, logo, flags = [] }, height, rowWidth, onDark) {
   const logos = {
     hq: () => ivaoLogo('logo', height, colour),
     'multi-division': () => ivaoLogo('symbol', height, colour),
-    division: () => logo && picture(logo, rowWidth * 0.6, height, 'xMinYMid meet'),
+    division: () =>
+      logo && picture(logo, rowWidth * 0.6, height, 'xMinYMid meet'),
     user: () => undefined,
   };
 
@@ -163,7 +196,9 @@ function drawLogoRow({ kind, logo, flags = [] }, height, rowWidth, onDark) {
   const start = besideLogo ? height * 1.34 : rowWidth * 0.62;
   const step = Math.min(height * 0.8, (rowWidth - start) / flags.length);
   const size = step * 0.78;
-  const first = besideLogo ? start : rowWidth - step * flags.length + step - size;
+  const first = besideLogo
+    ? start
+    : rowWidth - step * flags.length + step - size;
   const drawnFlags = flags.map((country, index) =>
     move(first + step * index, (height - size) / 2, flag(country, size)),
   );
@@ -171,7 +206,10 @@ function drawLogoRow({ kind, logo, flags = [] }, height, rowWidth, onDark) {
 }
 
 function flag(country, size) {
-  const file = inMcp('node_modules/circle-flags/flags', `${country.toLowerCase()}.svg`);
+  const file = inMcp(
+    'node_modules/circle-flags/flags',
+    `${country.toLowerCase()}.svg`,
+  );
   if (!/^[a-z]{2}$/i.test(country) || !fs.existsSync(file)) {
     throw new Error(
       `There is no flag for "${country}". Use two-letter country codes such as "hr", not division codes.`,
@@ -180,7 +218,7 @@ function flag(country, size) {
   const middle = size / 2;
   return (
     `<circle cx="${middle}" cy="${middle}" r="${middle * 1.06}" fill="white"/>` +
-    picture(file, size, size)
+    picture(fs.readFileSync(file), size, size)
   );
 }
 
@@ -193,29 +231,6 @@ function ivaoLogo(name, height, colour) {
   return `<g fill="none" transform="scale(${height / fullHeight})">${shapes}</g>`;
 }
 
-/** Your own photo, or a sky and hills in IVAO's blues. */
-function drawBackdrop(photo, width, height, logoTop, logoHeight) {
-  if (photo) return picture(photo, width, height, 'xMidYMid slice');
-
-  const hills = (above, wave, step, fill) => {
-    const y = logoTop - logoHeight * above;
-    const waves = `t${step * width} 0`.repeat(4);
-    return `<path fill="${fill}" d="M0 ${y}q${(step * width) / 2} ${logoHeight * wave} ${step * width} 0${waves}V${height}H0z"/>`;
-  };
-  return `
-    <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#4f69c2"/><stop offset="0.8" stop-color="#e3e8fc"/>
-    </linearGradient>
-    <linearGradient id="trail">
-      <stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/>
-    </linearGradient>
-    <rect width="${width}" height="${height}" fill="url(#sky)"/>
-    <path fill="url(#trail)" d="M${width * 0.64} ${height * 0.08 + width * 0.14}l${width * 0.3} ${width * -0.14}l${logoHeight * 0.03} ${logoHeight * 0.05}z"/>
-    ${hills(1.1, -0.8, 0.31, '#aab6e1')}
-    ${hills(0.8, 0.7, 0.24, '#6d83cc')}
-    ${hills(0.5, -0.5, 0.43, '#2d4082')}`;
-}
-
 /** Is this part of the picture dark enough for a white logo? */
 function isDark(drawing, area) {
   const { pixels, width, height } = render(drawing, 100);
@@ -224,7 +239,10 @@ function isDark(drawing, area) {
   for (let y = Math.floor(area.top * height); y < area.bottom * height; y++) {
     for (let x = Math.floor(area.left * width); x < area.right * width; x++) {
       const [r, g, b] = pixels.subarray((y * width + x) * 4);
-      light += 0.2126 * (r / 255) ** 2.2 + 0.7152 * (g / 255) ** 2.2 + 0.0722 * (b / 255) ** 2.2;
+      light +=
+        0.2126 * (r / 255) ** 2.2 +
+        0.7152 * (g / 255) ** 2.2 +
+        0.0722 * (b / 255) ** 2.2;
       count += 1;
     }
   }

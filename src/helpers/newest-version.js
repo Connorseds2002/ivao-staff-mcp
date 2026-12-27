@@ -1,0 +1,37 @@
+// Keeps this MCP itself up to date, so it only has to be installed once.
+// GitHub makes the new versions, see .github/workflows/new-version.yml.
+
+import { exec } from 'node:child_process';
+import fs from 'node:fs';
+import { promisify } from 'node:util';
+
+import { inMcp } from './files.js';
+
+const run = (command) =>
+  promisify(exec)(command, {
+    cwd: inMcp(),
+    timeout: 60_000,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, // never wait for a password
+  });
+
+export const version = () =>
+  JSON.parse(fs.readFileSync(inMcp('package.json'), 'utf8')).version;
+
+/** Gets the newest version from GitHub. Returns what is new, if anything. */
+export async function getNewestVersion() {
+  if (!fs.existsSync(inMcp('.git'))) return '';
+
+  await run('git fetch');
+  const { stdout } = await run('git rev-list --count HEAD..@{upstream}');
+  if (Number(stdout) === 0) return '';
+
+  // The daily check may have saved newer IVAO pages here. GitHub has those too,
+  // so put these files back first, or git would refuse to replace them.
+  await run(
+    'git checkout -- knowledge assets/website-kit/tokens.css assets/website-kit/logos',
+  );
+  const before = version();
+  await run('git merge --ff-only @{upstream}');
+  await run('npm install --omit=dev --no-audit --no-fund');
+  return `The IVAO MCP was updated from version ${before} to ${version()}. New commands show up the next time Claude Code is opened.`;
+}

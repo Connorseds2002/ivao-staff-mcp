@@ -1,28 +1,20 @@
 // Small drawing tools. Pictures are drawn as SVG text, then turned into a PNG.
 
-import fs from 'node:fs';
-import path from 'node:path';
-
 import { Resvg } from '@resvg/resvg-js';
 
 import { inMcp } from './files.js';
 
-const types = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.svg': 'image/svg+xml',
-};
-
-/** A picture file placed inside the drawing. */
-export function picture(file, width, height, fit = 'xMidYMid meet') {
-  const type = types[path.extname(file).toLowerCase()];
-  if (!type || !fs.existsSync(file)) {
-    throw new Error(`Can't use ${file}. It must be a PNG, JPG or SVG file that exists.`);
-  }
-  const data = fs.readFileSync(file, 'base64');
-  return `<image width="${width}" height="${height}" preserveAspectRatio="${fit}" href="data:${type};base64,${data}"/>`;
+/** Which kind of picture this is, from its first letters. */
+export function typeOf(data) {
+  if (data[0] === 0xff && data[1] === 0xd8) return 'image/jpeg';
+  if (data.toString('latin1', 1, 4) === 'PNG') return 'image/png';
+  if (data.toString('utf8', 0, 1000).includes('<svg')) return 'image/svg+xml';
+  throw new Error('Only PNG, JPG and SVG pictures can be used.');
 }
+
+/** A picture placed inside the drawing. */
+export const picture = (data, width, height, fit = 'xMidYMid meet') =>
+  `<image width="${width}" height="${height}" preserveAspectRatio="${fit}" href="data:${typeOf(data)};base64,${data.toString('base64')}"/>`;
 
 export const move = (x, y, drawing) =>
   `<g transform="translate(${x} ${y})">${drawing}</g>`;

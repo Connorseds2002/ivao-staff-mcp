@@ -33,7 +33,9 @@ export const checks = {
 
   "Fonts that aren't IVAO's": (line) =>
     [
-      ...matches(line, fontSetting).map(([, font]) => font.trim()),
+      ...matches(line, fontSetting).map(([, family, short]) =>
+        (family ?? short).trim(),
+      ),
       ...matches(line, nextFont).flatMap(([, names]) => names.split(/[\s,]+/)),
     ]
       .filter((font) => font && !allowedFont.test(font))
@@ -116,7 +118,10 @@ const allowedFont =
 
 // From IVAO's own upgrade page, saved here as "atmosphere-upgrade".
 const oldAtmosphere = [
-  ['@ivao/atmosphere-react/tailwind.preset', '@ivao/atmosphere-react/theme.css'],
+  [
+    '@ivao/atmosphere-react/tailwind.preset',
+    '@ivao/atmosphere-react/theme.css',
+  ],
   ['@ivao/atmosphere-react/src/', '@ivao/atmosphere-react/theme.css'],
   ['@ivao/atmosphere-react/dist/', '@ivao/atmosphere-react/styles.css'],
   ['var(--atmos-', 'var(--ivao-color-atmos-'],

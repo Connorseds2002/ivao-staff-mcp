@@ -10,7 +10,6 @@
   "scripts": {
     "start": "node src/server.js",
     "update": "node src/update.js",
-    "upgrade": "git checkout -- knowledge assets/website-kit/tokens.css assets/website-kit/logos && git pull && npm install",
     "test": "node --test",
     "format": "prettier --write ."
   },

@@ -1,0 +1,18 @@
+---
+title: Audit the IVAO branding
+description: Checks all the code in this project for IVAO branding and updates whatever doesn't match
+---
+
+Check that all the code in this project uses IVAO's branding, and update whatever doesn't match. Only look at branding. Don't change how anything works, and don't check rules, wording or security.
+
+1. **Check.** Run `ivao_audit_branding` on the whole project. Tell the user in one or two lines what it found, then carry on without waiting for an answer.
+2. **Make a backup.** With git, run `git stash push --include-untracked -m "before IVAO branding"` and then `git stash apply`, so the files stay as they are and there is a copy to go back to. Without git, first copy every file you are going to change into a folder called `before-ivao`.
+3. **Update, in this order.**
+   - **Atmosphere missing or set up the old way:** run `ivao_install_branding` and follow its steps. For the old way, also read the page `atmosphere-upgrade`.
+   - **Colours:** use the IVAO variable the audit suggests, but choose by meaning. Atmos blue is the main colour, ocean blue is second, fuselage is for greys. Green, yellow and red are only for success, warnings and errors. All text must stay easy to read.
+   - **Fonts:** `var(--ivao-font-head)` for headings and `var(--ivao-font-sans)` for text. Remove links to Google Fonts.
+   - **Home-made parts:** swap them for the Atmosphere component of the same name. Keep every click, form field and label working. The page `atmosphere-components` lists what there is. Skip a part if swapping it would change how it works.
+   - **Logos:** look at each picture in the list. Replace an old, stretched, recoloured or home-made IVAO logo with the official file. Keep it at least 80 pixels wide, with free space around it of a third of the symbol, and without shadows, outlines, boxes or effects.
+4. **Leave these alone, and list them for the user:** flags, photos, maps, charts where a colour has a meaning, logos of airlines and partners, code from other people, and division logos (the user has to supply the official file).
+5. **Check again.** Run `ivao_audit_branding` once more, and keep going until only things from step 4 are left. Then run the project's own build and tests, and look at the pages if you can.
+6. **Tell the user** what you changed, what you left alone and why, and how to go back to the backup. Use a short table and plain words.

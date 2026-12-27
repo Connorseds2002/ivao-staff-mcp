@@ -31,11 +31,12 @@ export function getGuides() {
  * banner maker but no longer published by IVAO, so you know what to edit.
  */
 export function outdatedMentions() {
-  const known = new Set(
-    getPages()
-      .flatMap(splitIntoRules)
-      .map((rule) => rule.number),
-  );
+  const numbers = getPages()
+    .flatMap(splitIntoRules)
+    .map((rule) => rule.number ?? '');
+  // "SM.6" counts as known when there is an SM.6.1.
+  const isKnown = (mention) =>
+    numbers.some((number) => `${number}.`.startsWith(`${mention}.`));
   const colours = officialColours();
 
   const bannerMaker = 'src/helpers/banner.js';
@@ -44,10 +45,12 @@ export function outdatedMentions() {
     [bannerMaker, fs.readFileSync(inMcp(bannerMaker), 'utf8')],
   ];
   return files.flatMap(([file, text]) => {
-    const rules = text.match(/\b(?:[A-Z]{1,2}\.R?\d+(\.\d+)*|\d+\.\d+\.\d+)\b/g);
+    const rules = text.match(
+      /\b(?:[A-Z]{1,2}\.R?\d+(\.\d+)*|\d+\.\d+\.\d+)\b/g,
+    );
     const hexes = text.match(/#[0-9a-f]{6}\b/gi);
     return [
-      ...(rules ?? []).filter((rule) => !known.has(rule)),
+      ...(rules ?? []).filter((rule) => !isKnown(rule)),
       ...(hexes ?? []).filter((hex) => !colours.has(hex.toLowerCase())),
     ].map((mention) => `${file} mentions ${mention}`);
   });
