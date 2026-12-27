@@ -1,0 +1,34 @@
+{
+  "name": "ivao-staff-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP for IVAO staff: rules, Special Operations, branding, coding style and public relations",
+  "type": "module",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "update": "node src/update.js",
+    "upgrade": "git checkout -- knowledge assets/website-kit/tokens.css assets/website-kit/logos && git pull && npm install",
+    "test": "node --test",
+    "format": "prettier --write ."
+  },
+  "prettier": "@ivao/prettier-config",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "circle-flags": "^2.8.3",
+    "turndown": "^7.2.5",
+    "turndown-plugin-gfm": "^1.0.2",
+    "unpdf": "^3.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@ivao/prettier-config": "^1.4.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1"
+  }
+}

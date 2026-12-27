@@ -1,0 +1,85 @@
+/*
+ * IVAO look for any website. Load it after your own CSS.
+ *
+ * It sets the fonts, headings and links, and gives you three classes:
+ *   ivao-button  a blue button
+ *   ivao-card    a light box with a border
+ *   ivao-dark    a blue section with white text, for headers and footers
+ *
+ * The colours come from tokens.css, which is IVAO's own file. Don't edit that one.
+ */
+@import './tokens.css';
+@import './fonts.css';
+
+body {
+  background: var(--ivao-color-fuselage-50);
+  color: var(--ivao-color-fuselage-800);
+  font-family: var(--ivao-font-sans);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--ivao-color-atmos);
+  font-family: var(--ivao-font-head);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Sub-headings use the light blue. */
+h3,
+h4,
+h5,
+h6 {
+  color: var(--ivao-color-ocean);
+}
+
+a {
+  color: var(--ivao-color-atmos);
+}
+
+.ivao-button {
+  display: inline-block;
+  padding: 0.6rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--ivao-color-atmos);
+  color: #fff;
+  font: 700 1rem var(--ivao-font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ivao-button:hover {
+  background: var(--ivao-color-atmos-800);
+}
+
+.ivao-button:focus-visible {
+  outline: 3px solid var(--ivao-color-ocean-400);
+  outline-offset: 2px;
+}
+
+.ivao-card {
+  padding: 1.5rem;
+  border: 1px solid var(--ivao-color-fuselage-150);
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+.ivao-dark {
+  background: var(--ivao-color-atmos);
+}
+
+.ivao-dark,
+.ivao-dark :is(h1, h2, h3, h4, h5, h6, a) {
+  color: #fff;
+}
+
+.ivao-dark .ivao-button {
+  background: #fff;
+  color: var(--ivao-color-atmos);
+}
