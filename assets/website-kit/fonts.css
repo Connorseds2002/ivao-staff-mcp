@@ -1,0 +1,32 @@
+/*
+ * IVAO's two website fonts, kept inside your own project. Loading them from
+ * Google instead would send visitors' details to Google, which is a GDPR risk
+ * (Regulation X.8.1.1).
+ */
+@font-face {
+  font-family: 'Poppins';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/Poppins-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/Poppins-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/NunitoSans-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/NunitoSans-Bold.woff2') format('woff2');
+}
