@@ -96,7 +96,7 @@ export const makeBanner = {
 function reminders({ kind, date, logo }, logoOnDark) {
   const version = logoOnDark ? 'white' : 'blue';
   return [
-    'Look at each banner: is all the text easy to read, and is the photo fine at every size?',
+    'Look at each banner: is all the text easy to read, and is the photo fine at every size? If you can read a company name or recognise a person in it, use another photo.',
     !date && 'There is no date and time on it yet.',
     kind === 'hq' &&
       'The HQ logo and label are only for events that HQ approved (SM.5.2.8).',

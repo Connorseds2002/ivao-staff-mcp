@@ -5,7 +5,7 @@
   "description": "MCP for IVAO staff: rules, Special Operations, branding, coding style and public relations",
   "type": "module",
   "engines": {
-    "node": ">=20.6"
+    "node": ">=22"
   },
   "scripts": {
     "setup": "node src/setup.js",

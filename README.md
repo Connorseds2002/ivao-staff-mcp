@@ -4,13 +4,11 @@ An add-on for [Claude Code](https://code.claude.com) that knows IVAO's rules, Sp
 
 **It only does something when you call it.** Installing it does not change your other projects.
 
-> **Status:** everything below is built. The last checks are still being done.
-
 ## Install it
 
 You only do this once. After that it updates itself.
 
-You need [Node.js](https://nodejs.org) (20.6 or newer), [Git](https://git-scm.com) and Claude Code. Open a terminal (PowerShell on Windows) and paste these one at a time:
+You need [Node.js](https://nodejs.org) (22 or newer), [Git](https://git-scm.com) and Claude Code. Open a terminal (PowerShell on Windows) and paste these one at a time:
 
 ```sh
 git clone https://github.com/Connorseds2002/ivao-staff-mcp.git
