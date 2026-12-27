@@ -22,6 +22,7 @@ const wrong = {
   'font-family: Arial, sans-serif;': ['Arial'],
   'font: 14px/1.4 "Open Sans", sans-serif;': ['Open Sans'],
   "--font-sans: 'Inter', sans-serif;": ['Inter'],
+  "fontFamily: { sans: ['Inter', 'sans-serif'] }": ['Inter'],
   "import { Inter, Poppins } from 'next/font/google';": ['Inter'],
   '<link href="https://fonts.googleapis.com/css2?family=Poppins">': [
     'fonts.googleapis.com',

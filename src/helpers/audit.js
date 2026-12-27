@@ -111,7 +111,7 @@ const tailwindColour = new RegExp(
 );
 
 const fontSetting =
-  /(?:font-family|fontFamily|--[\w-]*font[\w-]*)["']?\s*[:=]\s*["'`{[\s]*([^,;"'`\]}]+)|\bfont\s*:[^;]*?\d(?:px|rem|em|pt|%)(?:\/[\w.]+)?\s+["']?([^,;"'}]+)/g;
+  /(?:font-family|fontFamily|--[\w-]*font[\w-]*)["']?\s*[:=]\s*(?:\{\s*[\w'"-]+\s*:)?["'`{[\s]*([^,;"'`\]}]+)|\bfont\s*:[^;]*?\d(?:px|rem|em|pt|%)(?:\/[\w.]+)?\s+["']?([^,;"'}]+)/g;
 const nextFont = /import\s*\{([^}]+)\}\s*from\s*["']next\/font\/google["']/g;
 const allowedFont =
   /^(Poppins|Nunito[ _]Sans|IBM[ _]Plex[ _]Mono|var\(|inherit|initial|unset|sans-serif|serif|monospace|system-ui|normal|bold|italic|[\d.])/i;

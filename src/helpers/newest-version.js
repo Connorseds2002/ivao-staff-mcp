@@ -5,6 +5,7 @@ import { exec } from 'node:child_process';
 import fs from 'node:fs';
 import { promisify } from 'node:util';
 
+import { saveCommands } from './commands.js';
 import { inMcp } from './files.js';
 
 const run = (command) =>
@@ -33,5 +34,6 @@ export async function getNewestVersion() {
   const before = version();
   await run('git merge --ff-only @{upstream}');
   await run('npm install --omit=dev --no-audit --no-fund');
+  saveCommands();
   return `The IVAO MCP was updated from version ${before} to ${version()}. New commands show up the next time Claude Code is opened.`;
 }

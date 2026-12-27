@@ -1,6 +1,7 @@
 // Starts the real server, the way Claude Code does.
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -45,23 +46,25 @@ after(async () => {
   fs.rmSync(project, { recursive: true });
 });
 
-test('offers every tool, and every guide as a command', async () => {
+test('offers every tool', async () => {
   const listed = (await client.listTools()).tools.map(({ name }) => name);
   assert.deepEqual(
     listed,
     tools.map(({ name }) => name),
   );
+});
 
-  const { prompts } = await client.listPrompts();
-  assert.deepEqual(
-    prompts.map(({ name }) => name),
-    getGuides().map(({ name }) => name),
-  );
-  const { messages } = await client.getPrompt({
-    name: 'rules',
-    arguments: { details: 'sandbagging' },
-  });
-  assert.match(messages[0].content.text, /The user added: sandbagging$/);
+test('makes a command for every guide', () => {
+  const env = { ...process.env, CLAUDE_CONFIG_DIR: project };
+  const make =
+    "import('./src/helpers/commands.js').then((c) => c.saveCommands())";
+  execFileSync('node', ['--eval', make], { env });
+  for (const { name } of getGuides()) {
+    const text = fs.readFileSync(inProject(`commands/ivao-${name}.md`), 'utf8');
+    assert.match(text, /^---\ndescription: ".+"\n/);
+    assert.match(text, /disable-model-invocation: true/);
+    assert.match(text, /\$ARGUMENTS/);
+  }
 });
 
 test('the guides only mention tools, pages and jobs that exist', () => {

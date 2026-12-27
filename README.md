@@ -16,31 +16,33 @@ You need [Node.js](https://nodejs.org) (20.6 or newer), [Git](https://git-scm.co
 git clone https://github.com/Connorseds2002/ivao-staff-mcp.git
 cd ivao-staff-mcp
 npm install
-claude mcp add --scope user ivao node "$PWD/src/server.js"
+npm run setup
 ```
 
 Close Claude Code, open it again and type `/ivao`. You should see the commands below.
 
-Keep the `ivao-staff-mcp` folder where it is, because Claude Code runs it from there.
+`npm run setup` runs `claude mcp add` for you and adds the `/ivao` commands.
+
+Keep the `ivao-staff-mcp` folder where it is, because Claude Code runs it from there. If you do move it, run `npm run setup` again.
 
 ## Commands
 
 | Command                    | What it does                                                                             |
 | -------------------------- | ---------------------------------------------------------------------------------------- |
-| `/ivao:help`               | Shows what you can do and which command to use                                           |
-| `/ivao:audit`              | Checks all the code in your project for IVAO branding and updates whatever doesn't match |
-| `/ivao:branding`           | Puts IVAO's official branding into your project: Atmosphere, colours, fonts and logos    |
-| `/ivao:update-work`        | Brings something you made earlier up to date with IVAO's branding, rules and wording     |
-| `/ivao:website`            | Builds an IVAO page or website                                                           |
-| `/ivao:banner`             | Makes event banners in every size IVAO asks for                                          |
-| `/ivao:post`               | Writes a social media post                                                               |
-| `/ivao:pr-request`         | Prepares a request to Public Relations HQ: event promotion, Meta Ads or PDE money        |
-| `/ivao:rules`              | Answers a question about the rules, with the exact text and rule number                  |
-| `/ivao:special-operations` | Helps with SO flights, events, groups, orders and tours                                  |
-| `/ivao:code-style`         | Sets a project up to format code the way IVAO does                                       |
-| `/ivao:refresh`            | Gets the latest rules from IVAO right now                                                |
+| `/ivao-help`               | Shows what you can do and which command to use                                           |
+| `/ivao-audit`              | Checks all the code in your project for IVAO branding and updates whatever doesn't match |
+| `/ivao-branding`           | Puts IVAO's official branding into your project: Atmosphere, colours, fonts and logos    |
+| `/ivao-update-work`        | Brings something you made earlier up to date with IVAO's branding, rules and wording     |
+| `/ivao-website`            | Builds an IVAO page or website                                                           |
+| `/ivao-banner`             | Makes event banners in every size IVAO asks for                                          |
+| `/ivao-post`               | Writes a social media post                                                               |
+| `/ivao-pr-request`         | Prepares a request to Public Relations HQ: event promotion, Meta Ads or PDE money        |
+| `/ivao-rules`              | Answers a question about the rules, with the exact text and rule number                  |
+| `/ivao-special-operations` | Helps with SO flights, events, groups, orders and tours                                  |
+| `/ivao-code-style`         | Sets a project up to format code the way IVAO does                                       |
+| `/ivao-refresh`            | Gets the latest rules from IVAO right now                                                |
 
-You can type what you want after a command, such as `/ivao:rules sandbagging`.
+You can type what you want after a command, such as `/ivao-rules sandbagging`.
 
 You don't have to use a command. You can also just ask, as long as you mention IVAO:
 
@@ -67,7 +69,7 @@ This is an IVAO project. Use the ivao MCP for branding, rules and code style.
 
 **New pages on IVAO's wiki** are added by themselves if they are about the rules, Special Operations, Public Relations or events. Internal pages and lists of staff are skipped.
 
-To get everything right now, use `/ivao:refresh`.
+To get everything right now, use `/ivao-refresh`.
 
 ## Changing it
 

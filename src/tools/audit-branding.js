@@ -69,7 +69,8 @@ function collect(code, check) {
     text.split('\n').forEach((line, index) => {
       for (const [what, instead] of check(line, file)) {
         const places = found.get(`${what} → ${instead}`) ?? [];
-        places.push(`${file}:${index + 1}`);
+        const place = `${file}:${index + 1}`;
+        if (places.at(-1) !== place) places.push(place);
         found.set(`${what} → ${instead}`, places);
       }
     });
@@ -92,7 +93,9 @@ function checkAtmosphere(packages, code) {
     return ['theme.css and styles.css are both loaded. Use only one of them.'];
   }
   if (installed && !theme && !styles) {
-    return [`Version ${installed} is installed, but its styles aren't loaded.`];
+    return [
+      `Version ${installed} is installed, but theme.css or styles.css isn't loaded.`,
+    ];
   }
   if (!installed && !uses('--ivao-color-')) {
     return ["IVAO's colours and fonts aren't installed in this project yet."];

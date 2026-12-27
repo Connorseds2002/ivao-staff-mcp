@@ -18,7 +18,7 @@ export function getGuides() {
 
   // A guide can show every command by writing {{commands}}.
   const commands = guides
-    .map(({ name, description }) => `- /ivao:${name}: ${description}`)
+    .map(({ name, description }) => `- /ivao-${name}: ${description}`)
     .join('\n');
   return guides.map((guide) => ({
     ...guide,

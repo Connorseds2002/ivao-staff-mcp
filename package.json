@@ -8,6 +8,7 @@
     "node": ">=20.6"
   },
   "scripts": {
+    "setup": "node src/setup.js",
     "start": "node src/server.js",
     "update": "node src/update.js",
     "test": "node --test",

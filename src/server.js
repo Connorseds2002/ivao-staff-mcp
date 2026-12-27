@@ -1,12 +1,11 @@
 // The MCP itself. Claude Code starts this file for you.
-// It offers every tool in src/tools, and every guide in guides as a /ivao command.
+// It offers Claude every tool in src/tools.
 
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 
 import { typeOf } from './helpers/drawing.js';
-import { getGuides } from './helpers/guides.js';
 import { version } from './helpers/newest-version.js';
 import { updateOnceADay } from './helpers/update.js';
 import { tools } from './tools/index.js';
@@ -15,7 +14,7 @@ import { tools } from './tools/index.js';
 const instructions = `This server knows IVAO's rules, Special Operations, branding, coding style and Public Relations.
 
 WHEN TO USE IT
-- Only when the user calls it: they mention IVAO, use an /ivao command, or this project's CLAUDE.md says it is an IVAO project.
+- Only when the user calls it: they mention IVAO, use a command that starts with /ivao, or this project's CLAUDE.md says it is an IVAO project.
 - Never add IVAO branding, rules or wording to any other work, even if a tool here looks useful for it.
 - When the user does call it, IVAO's branding, rules and style are the default for that piece of work, so they don't have to ask for the branding separately. Stop when they move on to something else.
 
@@ -64,36 +63,6 @@ function createServer() {
               data: data.toString('base64'),
               mimeType: typeOf(data),
             })),
-          ],
-        };
-      },
-    );
-  }
-
-  for (const { name, title, description } of getGuides()) {
-    server.registerPrompt(
-      name,
-      {
-        title,
-        description,
-        argsSchema: z.object({
-          details: z
-            .string()
-            .optional()
-            .describe('What it is about, if you like'),
-        }),
-      },
-      ({ details }) => {
-        const { text } = getGuides().find((guide) => guide.name === name);
-        return {
-          messages: [
-            {
-              role: 'user',
-              content: {
-                type: 'text',
-                text: details ? `${text}\n\nThe user added: ${details}` : text,
-              },
-            },
           ],
         };
       },

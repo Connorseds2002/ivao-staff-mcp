@@ -72,7 +72,8 @@ export async function updateEverything() {
   await fiveAtATime(brandFiles, ({ file, url, startsWith }) =>
     attempt(file, async () => {
       const target = inMcp('assets/website-kit', file);
-      const fresh = await (await download(url)).text();
+      const answer = await (await download(url)).text();
+      const fresh = answer.replaceAll('\r\n', '\n'); // Git saves it this way too
       if (!fresh.trimStart().startsWith(startsWith)) {
         throw new Error('this is not the file that was expected');
       }
