@@ -115,6 +115,11 @@ test('installs the branding once and never replaces your files', async () => {
 
   const { text } = await call('ivao_audit_branding');
   assert.doesNotMatch(text, /installed in this project yet|ivao-brand/);
+
+  fs.mkdirSync(inProject('before-ivao'));
+  fs.renameSync(inProject('style.css'), inProject('before-ivao/style.css'));
+  const last = await call('ivao_audit_branding');
+  assert.match(last.text, /Everything uses IVAO's branding/);
 });
 
 test('saves banners next to older ones', async () => {

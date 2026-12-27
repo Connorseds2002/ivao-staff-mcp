@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
@@ -31,7 +32,7 @@ jobs:
       - run: npm ci
 
       - name: Get the latest pages from IVAO
-        run: npm run --silent update | tee "$RUNNER_TEMP/news.md"
+        run: npm run --silent update > "$RUNNER_TEMP/news.md" && cat "$RUNNER_TEMP/news.md"
 
       - name: Test everything
         run: npm test
@@ -51,6 +52,18 @@ jobs:
             exit 0
           fi
 
+          {
+            echo '## New in this version'
+            git log --no-merges --format='- %s' ${last:+"$last.."}HEAD | sed -E 's/^- [a-z]+: /- /'
+            printf '\n## Pages from IVAO\n\n'
+            cat "$RUNNER_TEMP/news.md"
+          } > "$RUNNER_TEMP/notes.md"
           new=$(npm version patch -m 'chore: version %s')
+
+          git fetch --quiet origin main
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo 'Someone pushed in the meantime. Their own run makes the new version.'
+            exit 0
+          fi
           git push --follow-tags
-          gh release create "$new" --title "$new" --generate-notes --notes-file "$RUNNER_TEMP/news.md"
+          gh release create "$new" --title "$new" --notes-file "$RUNNER_TEMP/notes.md"

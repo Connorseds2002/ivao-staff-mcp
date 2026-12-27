@@ -27,13 +27,18 @@ export async function getNewestVersion() {
   if (Number(stdout) === 0) return '';
 
   // The daily check may have saved newer IVAO pages here. GitHub has those too,
-  // so put these files back first, or git would refuse to replace them.
+  // so put them aside, or git would refuse to replace them.
   await run(
-    'git checkout -- knowledge assets/website-kit/tokens.css assets/website-kit/logos',
+    'git stash push --include-untracked -- knowledge assets/website-kit/tokens.css assets/website-kit/logos',
   );
   const before = version();
   await run('git merge --ff-only @{upstream}');
-  await run('npm install --omit=dev --no-audit --no-fund');
+  try {
+    await run('npm install --no-audit --no-fund');
+  } catch (error) {
+    await run('git reset --keep ORIG_HEAD'); // back to the version that works
+    throw error;
+  }
   saveCommands();
   return `The IVAO MCP was updated from version ${before} to ${version()}. New commands show up the next time Claude Code is opened.`;
 }

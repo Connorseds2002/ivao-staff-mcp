@@ -27,7 +27,9 @@ export const packagesIn = (files) =>
       .map((json) => ({ ...json.devDependencies, ...json.dependencies })),
   );
 
-const notYourCode = /^(\..*|node_modules|vendor|dist|build|out|coverage)$/;
+// before-ivao is the backup from the audit guide.
+const notYourCode =
+  /^(\..*|node_modules|vendor|venv|dist|build|out|coverage|before-ivao)$/;
 
 /** Every file in a project folder, without installed packages and built files. */
 export function filesIn(folder) {

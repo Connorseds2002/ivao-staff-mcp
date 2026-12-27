@@ -30,6 +30,7 @@ Keep the `ivao-staff-mcp` folder where it is, because Claude Code runs it from t
 | Command                    | What it does                                                                             |
 | -------------------------- | ---------------------------------------------------------------------------------------- |
 | `/ivao-help`               | Shows what you can do and which command to use                                           |
+| `/ivao-refresh`            | Gets the latest rules from IVAO right now                                                |
 | `/ivao-audit`              | Checks all the code in your project for IVAO branding and updates whatever doesn't match |
 | `/ivao-branding`           | Puts IVAO's official branding into your project: Atmosphere, colours, fonts and logos    |
 | `/ivao-update-work`        | Brings something you made earlier up to date with IVAO's branding, rules and wording     |
@@ -40,7 +41,6 @@ Keep the `ivao-staff-mcp` folder where it is, because Claude Code runs it from t
 | `/ivao-rules`              | Answers a question about the rules, with the exact text and rule number                  |
 | `/ivao-special-operations` | Helps with SO flights, events, groups, orders and tours                                  |
 | `/ivao-code-style`         | Sets a project up to format code the way IVAO does                                       |
-| `/ivao-refresh`            | Gets the latest rules from IVAO right now                                                |
 
 You can type what you want after a command, such as `/ivao-rules sandbagging`.
 
@@ -65,9 +65,9 @@ This is an IVAO project. Use the ivao MCP for branding, rules and code style.
 
 **On your computer:** the first time you use it each day, it gets the newest version from GitHub and compares its rules with IVAO's websites. It tells you which rules changed. If a website is down, it uses the saved copy and says so.
 
-**On GitHub:** every morning, and after every change on `main`, GitHub gets the latest pages from IVAO and tests everything. If anything is new, it makes a new version and a [release](https://github.com/Connorseds2002/ivao-staff-mcp/releases) with a list of what changed. The steps are in [`new-version.yml`](.github/workflows/new-version.yml).
+**On GitHub:** every morning, and after every change on `main`, GitHub first gets the latest pages from IVAO and then tests everything. If anything is new, it makes a new version and a [release](https://github.com/Connorseds2002/ivao-staff-mcp/releases) with a list of what changed. The steps are in [`new-version.yml`](.github/workflows/new-version.yml).
 
-**New pages on IVAO's wiki** are added by themselves if they are about the rules, Special Operations, Public Relations or events. Internal pages and lists of staff are skipped.
+**New pages on IVAO's wiki** are added automatically if they are about the rules, Special Operations, Public Relations or events. Internal pages and lists of staff are skipped.
 
 To get everything right now, use `/ivao-refresh`.
 
@@ -79,11 +79,15 @@ To get everything right now, use `/ivao-refresh`.
 | Change what a command does      | Edit its file in [`guides`](guides). It is plain English, no code                                   |
 | Add a page from another website | Add one line to [`src/sources.js`](src/sources.js) and run `npm run update`                         |
 
-Then push it to `main`. GitHub makes the new version, and everyone gets it by themselves.
+Run `git pull` before you start, because GitHub adds its own changes. When you are done, push to `main`. GitHub makes the new version, and everyone gets it automatically.
+
+You can also ask Claude Code to do all of this for you: open it in this folder and say what you want to change.
 
 ## Sharing it with other staff
 
 This repository is private. To give someone access, add them on GitHub under **Settings > Collaborators**. They install it with the same four lines.
+
+**Only add people you trust.** Every installed copy updates itself from `main`, so whoever can change `main` can change what runs on everyone's computer. On a personal GitHub account every collaborator can do that. To let people use it without changing it, move the repository to a free GitHub organization and give them read access there.
 
 Before you make it public, ask HQ. It contains IVAO's logos and copies of IVAO's pages.
 

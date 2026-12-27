@@ -8,12 +8,12 @@ import { closestColour, officialColours } from './colours.js';
 const isReact = (file) => /\.[jt]sx$/.test(file);
 
 export const checks = {
-  "Colours that aren't IVAO's": (line) => [
+  "Colours that aren't IVAO's": (line, file) => [
     ...findColours(line),
-    ...matches(line, namedColour).map(([, name]) => [
-      name,
-      'an IVAO colour variable',
-    ]),
+    ...matches(line, namedColour)
+      // <Badge color="red"> is how Atmosphere itself does it
+      .filter(([text]) => !(isReact(file) && text.startsWith('color=')))
+      .map(([, name, quoted]) => [name ?? quoted, 'an IVAO colour variable']),
     ...matches(line, otherColour).map(([text]) => [
       text,
       'an IVAO colour variable (this one was not compared, so look at it)',
@@ -71,8 +71,14 @@ const hexColour =
 const rgbColour = /\brgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/gi;
 const otherColour = /\b(?:hsla?|hwb|lab|lch|oklab|oklch)\([^)]*\)/gi;
 // shortcut: only the common colour names, add the other 110 if they turn up
-const namedColour =
-  /(?:color|background|fill|stroke|border(?:-\w+)*)["']?\s*[:=]\s*["'{]*(?:[\w.]+\s+){0,3}((?:(?:dark|light|medium|deep)?-?(?:blue|green|red|gr[ae]y|orange|pink|cyan))|yellow|purple|violet|indigo|brown|navy|teal|aqua|lime|maroon|olive|gold|silver|magenta|crimson|tomato|skyblue|steelblue|royalblue|dodgerblue)\b(?!-)/gi;
+const names =
+  '(?:dark|light|medium|deep)?-?(?:blue|green|red|gr[ae]y|orange|pink|cyan)|yellow|purple|violet|indigo|brown|navy|teal|aqua|lime|maroon|olive|gold|silver|magenta|crimson|tomato|skyblue|steelblue|royalblue|dodgerblue';
+const setting = String.raw`(?:color|background|fill|stroke|border(?:-\w+)*)["']?\s*`;
+const namedColour = new RegExp(
+  // "color: red" and "border: 1px solid red", or "color: open ? 'green' : 'red'"
+  String.raw`${setting}[:=]\s*["'{]*(?:[\w.]+\s+){0,3}(${names})\b(?!-)|(?<=${setting}:[^;]*)["'](${names})["']`,
+  'gi',
+);
 
 function findColours(line) {
   const official = officialColours();

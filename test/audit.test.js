@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { checks } from '../src/helpers/audit.js';
 
-const allFindings = (line, file) =>
+const allFindings = (line, file = 'a.css') =>
   Object.values(checks)
     .flatMap((check) => check(line, file))
     .map(([what]) => what);
@@ -14,6 +14,9 @@ const wrong = {
   'background: rgb(42, 73, 130)': ["#2a4982, IVAO's old blue"],
   "color: '#2A4982'": ["#2a4982, IVAO's old blue"],
   'border: 1px solid red;': ['red'],
+  "style={{ color: open ? 'green' : 'red' }}": ['green', 'red'],
+  "{ background: 'navy' }": ['navy'],
+  '<font color="red">': ['red'],
   'color: hsl(210, 50%, 50%);': ['hsl(210, 50%, 50%)'],
   '<p class="text-gray-700 hover:bg-blue-600">': [
     'text-gray-700',
@@ -53,6 +56,15 @@ const right = [
 for (const line of right) {
   test(`allows ${line}`, () => assert.deepEqual(allFindings(line), []));
 }
+
+test("allows Atmosphere's own colour names in React", () => {
+  for (const badge of [
+    '<Badge color="red">',
+    "<Badge color={open ? 'green' : 'red'}>",
+  ]) {
+    assert.deepEqual(allFindings(badge, 'a.tsx'), []);
+  }
+});
 
 test('points out home-made parts, in React only', () => {
   assert.deepEqual(allFindings('<button onClick={go}>', 'a.tsx'), ['<button>']);

@@ -10,6 +10,7 @@ import { readPage } from './read-page.js';
 import { update } from './update.js';
 
 export const tools = [
+  update,
   findRule,
   readPage,
   guide,
@@ -17,5 +18,4 @@ export const tools = [
   installBranding,
   findPhoto,
   makeBanner,
-  update,
 ];

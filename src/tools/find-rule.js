@@ -2,6 +2,13 @@ import * as z from 'zod/v4';
 
 import { findRules, sourceLine } from '../helpers/knowledge.js';
 
+const longest = 2_500;
+
+const cut = (text, page) =>
+  text.length > longest
+    ? `${text.slice(0, longest)}… (This is only the start. Read the rest with ivao_read_page "${page}".)`
+    : text;
+
 export const findRule = {
   name: 'ivao_find_rule',
   title: 'Find an IVAO rule',
@@ -24,7 +31,7 @@ export const findRule = {
     }
     const answers = rules.map(
       ({ page, number, heading, text }) =>
-        `### ${number ?? 'No number'} (${page.name}: ${heading})\n\n${text}`,
+        `### ${number ?? 'No number'} (${page.name}: ${heading})\n\n${cut(text, page.name)}`,
     );
     const sources = new Set(rules.map(({ page }) => `- ${sourceLine(page)}`));
     return [...answers, `### Sources\n\n${[...sources].join('\n')}`].join(
