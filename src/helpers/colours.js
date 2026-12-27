@@ -26,7 +26,7 @@ export function officialColours() {
 }
 
 /** The Atmosphere colour that looks most like this one. */
-export function closestColour(hex) {
+export function closestColour(hex, official) {
   const parts = (colour) =>
     [1, 3, 5].map((start) => parseInt(colour.slice(start, start + 2), 16));
   const wanted = parts(hex);
@@ -34,7 +34,7 @@ export function closestColour(hex) {
     Math.hypot(...parts(colour).map((value, index) => value - wanted[index]));
 
   // Product colours belong to Aurora, Altitude and Artifice only.
-  const [closest, name] = [...officialColours()]
+  const [closest, name] = [...official]
     .filter(([, name]) => /^--ivao-color-(?!product)/.test(name))
     .sort(([a], [b]) => distance(a) - distance(b))[0];
   return `${name} (${closest})`;

@@ -71,6 +71,8 @@ This is an IVAO project. Use the ivao MCP for branding, rules and code style.
 
 To get everything right now, use `/ivao-refresh`.
 
+**Too many emails from GitHub?** Every change makes a release, and GitHub may email you about each one. At the top of the repository page, choose **Watch > Participating and @mentions** to stop that.
+
 ## Changing it
 
 | You want to                     | Do this                                                                                             |

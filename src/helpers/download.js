@@ -24,14 +24,14 @@ turndown.addRule('emoji pictures as text', {
 /** Fetches a link, and fails with a clear reason if it can't. */
 export async function download(url) {
   let response;
-  for (let attempt = 1; attempt <= 5; attempt++) {
+  for (let attempt = 1; ; attempt++) {
     response = await fetch(url, {
       signal: AbortSignal.timeout(30_000),
       headers: { 'user-agent': 'page-reader/1.0' }, // Wikimedia wants a name here
     });
     const isBusy = response.status === 429 || response.status >= 500;
-    if (!isBusy) break;
-    await wait(2000);
+    if (!isBusy || attempt === 5) break;
+    await wait(attempt * 2000);
   }
   if (!response.ok) throw new Error(`the website answered ${response.status}`);
   return response;
@@ -113,6 +113,7 @@ function tidy(text) {
     .replace(/^(#+) +/gm, '$1 ')
     .replace(/(?<![\w#.=/-])\d{6}(?!\w)/g, '[VID]') // member IDs, see X.2.11
     .replace(/[?&]ouid=\d+/g, '') // Google account IDs in Google Drive links
+    .replace(/!\[[^\]]*\]\(data:[^)]*\)/g, '') // pictures stored inside the text
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }

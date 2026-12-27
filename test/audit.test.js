@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checks } from '../src/helpers/audit.js';
+import { getChecks } from '../src/helpers/audit.js';
+
+const checks = getChecks();
 
 const allFindings = (line, file = 'a.css') =>
   Object.values(checks)
@@ -70,4 +72,15 @@ test('points out home-made parts, in React only', () => {
   assert.deepEqual(allFindings('<button onClick={go}>', 'a.tsx'), ['<button>']);
   assert.deepEqual(allFindings('<Button onClick={go}>', 'a.tsx'), []);
   assert.deepEqual(allFindings('<button type="submit">', 'a.html'), []);
+});
+
+test('stays fast on a file that is one very long line', () => {
+  const lines = [
+    `<img src="data:image/png;base64,${'iVBORw0KGgo'.repeat(20_000)}">`,
+    'x={color:a?"green":"red",font:b,label:"navy"},'.repeat(4_000),
+    '-'.repeat(200_000),
+  ];
+  const start = Date.now();
+  for (const line of lines) allFindings(line);
+  assert.ok(Date.now() - start < 3_000, `took ${Date.now() - start} ms`);
 });

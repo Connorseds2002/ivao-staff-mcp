@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import * as z from 'zod/v4';
 
-import { checks, isCode, isLogo } from '../helpers/audit.js';
+import { getChecks, isCode, isLogo } from '../helpers/audit.js';
 import { inMcp } from '../helpers/files.js';
 import { filesIn, inProject, packagesIn } from '../helpers/project.js';
 
@@ -30,7 +30,7 @@ export const auditBranding = {
 
     const sections = [
       section('Atmosphere', checkAtmosphere(packagesIn(files), code)),
-      ...Object.entries(checks).map(([title, check]) =>
+      ...Object.entries(getChecks()).map(([title, check]) =>
         section(title, collect(code, check)),
       ),
       section(

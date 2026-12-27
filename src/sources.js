@@ -29,7 +29,7 @@ export const watched = {
 // Every older page was looked at by hand, so only newer ones are added.
 export const watchedSince = '2026-12-27';
 // Never added: internal pages, and pages that are mostly about people.
-export const neverAdd = /internal|staff|team|role-description|\bLOA\b|test/i;
+export const neverAdd = /\b(internal|staff|team|role-description|test|loa\b)/i;
 export const wikiList = `https://wiki.ivao.aero/graphql?query=${encodeURIComponent('{pages{list(orderBy:CREATED,orderByDirection:DESC,limit:200,locale:"en"){path createdAt}}}')}`;
 
 export const topics = {

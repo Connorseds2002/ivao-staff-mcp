@@ -7,6 +7,7 @@ import {
   splitIntoRules,
   tidyNumber,
 } from '../src/helpers/knowledge.js';
+import { neverAdd } from '../src/sources.js';
 
 const numbersIn = (text) =>
   splitIntoRules({ text })
@@ -61,5 +62,14 @@ test('the saved pages still contain the rules', () => {
 test('the saved pages contain no member IDs', () => {
   for (const { name, text } of getPages()) {
     assert.doesNotMatch(text, /(?<![\w#.=/-])\d{6}(?!\w)/, name);
+  }
+});
+
+test('adds new wiki pages, but no internal ones or lists of staff', () => {
+  for (const route of ['events/photo-contest', 'ivao/latest-rules']) {
+    assert.doesNotMatch(`home/${route}`, neverAdd);
+  }
+  for (const route of ['events/internal/x', 'ivao/staff-list', 'pr/my-team']) {
+    assert.match(`home/${route}`, neverAdd);
   }
 });

@@ -6,7 +6,10 @@ description: Checks all the code in this project for IVAO branding and updates w
 Check that all the code in this project uses IVAO's branding, and update whatever doesn't match. Only look at branding. Don't change how anything works, and don't check rules, wording or security.
 
 1. **Check.** Run `ivao_audit_branding` on the whole project. Tell the user in one or two lines what it found, then carry on without waiting for an answer.
-2. **Make a backup.** With git, run `git stash push --include-untracked -m "before IVAO branding"` and then `git stash apply`, so the files stay as they are and there is a copy to go back to. Without git, first copy every file you are going to change into a folder called `before-ivao`.
+2. **Make a backup.**
+   - With git, run `git status --short` first. If it shows nothing, the last commit is the backup, so leave the stash alone. If it shows something, run `git stash push --include-untracked -m "before IVAO branding"` and then `git stash apply`. The files stay as they are, and there is a copy to go back to.
+   - Without git, or if that gives an error, first copy every file you are going to change into a folder called `before-ivao`.
+   - To go back with git, put the new version aside with `git stash push --include-untracked -m "after IVAO branding"`. Then, only if `git stash list` has a "before IVAO branding", apply the newest one of those by its number.
 3. **Update, in this order.**
    - **Atmosphere missing or set up the old way:** run `ivao_install_branding` and follow its steps. For the old way, also read the page `atmosphere-upgrade`.
    - **Colours:** use the IVAO variable the audit suggests, but choose by meaning. Atmos blue is the main colour, ocean blue is second, fuselage is for greys. Green, yellow and red are only for success, warnings and errors. All text must stay easy to read. Atmosphere makes headings dark by itself, so a heading on a blue background needs `className="text-white"` of its own.

@@ -7,61 +7,68 @@ import { closestColour, officialColours } from './colours.js';
 
 const isReact = (file) => /\.[jt]sx$/.test(file);
 
-export const checks = {
-  "Colours that aren't IVAO's": (line, file) => [
-    ...findColours(line),
-    ...matches(line, namedColour)
-      // <Badge color="red"> is how Atmosphere itself does it
-      .filter(([text]) => !(isReact(file) && text.startsWith('color=')))
-      .map(([, name, quoted]) => [name ?? quoted, 'an IVAO colour variable']),
-    ...matches(line, otherColour).map(([text]) => [
-      text,
-      'an IVAO colour variable (this one was not compared, so look at it)',
-    ]),
-  ],
+/** Every check. IVAO's colours are loaded once here, not again for every line. */
+export function getChecks() {
+  const official = officialColours();
+  return {
+    "Colours that aren't IVAO's": (line, file) => [
+      ...findColours(line, official),
+      ...matches(line, namedColour)
+        // <Badge color="red"> is how Atmosphere itself does it
+        .filter(([text]) => !(isReact(file) && text.startsWith('color=')))
+        .map(([, name, quoted]) => [name ?? quoted, 'an IVAO colour variable']),
+      ...matches(line, otherColour).map(([text]) => [
+        text,
+        'an IVAO colour variable (this one was not compared, so look at it)',
+      ]),
+    ],
 
-  "Tailwind's colours instead of IVAO's": (line) =>
-    matches(line, tailwindColour).map(([text, , name]) => [
-      text,
-      text.replace(
-        name,
-        Object.keys(tailwindSwaps).find((ivao) =>
-          tailwindSwaps[ivao].includes(name),
+    "Tailwind's colours instead of IVAO's": (line) =>
+      matches(line, tailwindColour).map(([text, , name]) => [
+        text,
+        text.replace(
+          name,
+          Object.keys(tailwindSwaps).find((ivao) =>
+            tailwindSwaps[ivao].includes(name),
+          ),
         ),
-      ),
-    ]),
+      ]),
 
-  "Fonts that aren't IVAO's": (line) =>
-    [
-      ...matches(line, fontSetting).map(([, family, short]) =>
-        (family ?? short).trim(),
-      ),
-      ...matches(line, nextFont).flatMap(([, names]) => names.split(/[\s,]+/)),
-    ]
-      .filter((font) => font && !allowedFont.test(font))
-      .map((font) => [font, 'Poppins for headings, Nunito Sans for text']),
+    "Fonts that aren't IVAO's": (line) =>
+      [
+        ...matches(line, fontSetting).map(([, family, short]) =>
+          (family ?? short).trim(),
+        ),
+        ...matches(line, nextFont).flatMap(([, names]) =>
+          names.split(/[\s,]+/),
+        ),
+      ]
+        .filter((font) => font && !allowedFont.test(font))
+        .map((font) => [font, 'Poppins for headings, Nunito Sans for text']),
 
-  'Fonts loaded from Google': (line) =>
-    matches(line, /fonts\.(?:googleapis|gstatic)\.com/g).map(([text]) => [
-      text,
-      'the fonts.css from ivao_install_branding, which keeps the fonts in the project (GDPR, X.8.1.1)',
-    ]),
+    'Fonts loaded from Google': (line) =>
+      matches(line, /fonts\.(?:googleapis|gstatic)\.com/g).map(([text]) => [
+        text,
+        'the fonts.css from ivao_install_branding, which keeps the fonts in the project (GDPR, X.8.1.1)',
+      ]),
 
-  'Atmosphere set up the old way, from version 2': (line) =>
-    oldAtmosphere
-      .filter(([old]) => line.includes(old))
-      .map(([old, now]) => [`${old}…`, now]),
+    'Atmosphere set up the old way, from version 2': (line) =>
+      oldAtmosphere
+        .filter(([old]) => line.includes(old))
+        .map(([old, now]) => [`${old}…`, now]),
 
-  'Home-made parts that Atmosphere already has': (line, file) =>
-    isReact(file)
-      ? matches(line, /<(button|input|select|table|textarea|progress)\b/g).map(
-          ([, tag]) => [
+    'Home-made parts that Atmosphere already has': (line, file) =>
+      isReact(file)
+        ? matches(
+            line,
+            /<(button|input|select|table|textarea|progress)\b/g,
+          ).map(([, tag]) => [
             `<${tag}>`,
             `${tag[0].toUpperCase()}${tag.slice(1)} from @ivao/atmosphere-react`,
-          ],
-        )
-      : [],
-};
+          ])
+        : [],
+  };
+}
 
 const matches = (line, pattern) => [...line.matchAll(pattern)];
 
@@ -74,14 +81,14 @@ const otherColour = /\b(?:hsla?|hwb|lab|lch|oklab|oklch)\([^)]*\)/gi;
 const names =
   '(?:dark|light|medium|deep)?-?(?:blue|green|red|gr[ae]y|orange|pink|cyan)|yellow|purple|violet|indigo|brown|navy|teal|aqua|lime|maroon|olive|gold|silver|magenta|crimson|tomato|skyblue|steelblue|royalblue|dodgerblue';
 const setting = String.raw`(?:color|background|fill|stroke|border(?:-\w+)*)["']?\s*`;
+// The {0,200} limits keep this fast on files that are one very long line.
 const namedColour = new RegExp(
   // "color: red" and "border: 1px solid red", or "color: open ? 'green' : 'red'"
-  String.raw`${setting}[:=]\s*["'{]*(?:[\w.]+\s+){0,3}(${names})\b(?!-)|(?<=${setting}:[^;]*)["'](${names})["']`,
+  String.raw`${setting}[:=]\s*["'{]*(?:[\w.]+\s+){0,3}(${names})\b(?!-)|["'](${names})["'](?<=${setting}:[^;]{0,200})`,
   'gi',
 );
 
-function findColours(line) {
-  const official = officialColours();
+function findColours(line, official) {
   const hexes = matches(line, hexColour)
     .map(([, digits]) => digits)
     // "#123" in a comment is an issue number, "#333" is a grey
@@ -99,7 +106,7 @@ function findColours(line) {
     .map((hex) =>
       hex === '#2a4982'
         ? [`${hex}, IVAO's old blue`, '--ivao-color-atmos (#0d2c99)']
-        : [hex, closestColour(hex)],
+        : [hex, closestColour(hex, official)],
     );
 }
 
@@ -117,7 +124,7 @@ const tailwindColour = new RegExp(
 );
 
 const fontSetting =
-  /(?:font-family|fontFamily|--[\w-]*font[\w-]*)["']?\s*[:=]\s*(?:\{\s*[\w'"-]+\s*:)?["'`{[\s]*([^,;"'`\]}]+)|\bfont\s*:[^;]*?\d(?:px|rem|em|pt|%)(?:\/[\w.]+)?\s+["']?([^,;"'}]+)/g;
+  /(?:font-family|fontFamily|--[\w-]{0,40}font[\w-]*)["']?\s*[:=]\s*(?:\{\s*[\w'"-]+\s*:)?["'`{[\s]*([^,;"'`\]}]+)|\bfont\s*:[^;]{0,200}?\d(?:px|rem|em|pt|%)(?:\/[\w.]+)?\s+["']?([^,;"'}]+)/g;
 const nextFont = /import\s*\{([^}]+)\}\s*from\s*["']next\/font\/google["']/g;
 const allowedFont =
   /^(Poppins|Nunito[ _]Sans|IBM[ _]Plex[ _]Mono|var\(|inherit|initial|unset|sans-serif|serif|monospace|system-ui|normal|bold|italic|[\d.])/i;
