@@ -29,11 +29,9 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 /** Gets the newest version of this MCP, and then the newest IVAO pages. */
 export async function getEverythingNew() {
-  const version = await getNewestVersion().catch(
-    (error) =>
-      `The newest version of this MCP could not be installed: ${error.message}`,
-  );
-  return [version, await updateEverything()].filter(Boolean).join('\n\n');
+  return [await getNewestVersion(), await updateEverything()]
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 /** Checks the IVAO websites, and returns a few lines saying what is new. */
@@ -61,9 +59,11 @@ export async function updateEverything() {
   await fiveAtATime(pages, (page) =>
     attempt(page.name, async () => {
       const file = pageFile(page);
-      const fresh = await downloadPage(page);
+      const fresh = await downloadPage(page).catch((error) => {
+        if (!page.isNew) throw error; // new pages aren't always open to everyone
+      });
       const old = fs.existsSync(file) ? readMarkdown(file) : undefined;
-      if (old?.text === fresh.text) return undefined;
+      if (!fresh || old?.text === fresh.text) return undefined;
       writeMarkdown(file, { url: page.url, ...fresh });
       return old ? changedRules(old, fresh) : 'added';
     }),
@@ -145,6 +145,7 @@ async function newPages(known) {
           topic: watched[part],
           name,
           url: `https://wiki.ivao.aero/en/${route}`,
+          isNew: true,
         },
       ];
     })

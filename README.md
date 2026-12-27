@@ -23,7 +23,9 @@ Close Claude Code, open it again and type `/ivao`. You should see the commands b
 
 `npm run setup` runs `claude mcp add` for you and adds the `/ivao` commands.
 
-Keep the `ivao-staff-mcp` folder where it is, because Claude Code runs it from there. If you do move it, run `npm run setup` again.
+Keep the `ivao-staff-mcp` folder where it is, because Claude Code runs it from there.
+
+**If something doesn't work, or you moved the folder:** close Claude Code, open a terminal in the `ivao-staff-mcp` folder and run the last two lines again. That also gets the newest version.
 
 ## Commands
 

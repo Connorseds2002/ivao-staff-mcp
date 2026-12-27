@@ -18,8 +18,14 @@ const run = (command) =>
 export const version = () =>
   JSON.parse(fs.readFileSync(inMcp('package.json'), 'utf8')).version;
 
-/** Gets the newest version from GitHub. Returns what is new, if anything. */
-export async function getNewestVersion() {
+/** Gets the newest version from GitHub. Returns a line about it, if there is news. */
+export const getNewestVersion = () =>
+  install().catch(
+    (error) =>
+      `The newest version of this MCP could not be installed: ${error.message}`,
+  );
+
+async function install() {
   if (!fs.existsSync(inMcp('.git'))) return '';
 
   await run('git fetch');
