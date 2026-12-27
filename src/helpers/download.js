@@ -1,6 +1,8 @@
 // Downloads a page and turns it into clean Markdown.
 // Handles IVAO wiki pages, other web pages, PDFs and Markdown files.
 
+import { setTimeout as wait } from 'node:timers/promises';
+
 import Turndown from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 import { extractText, getDocumentProxy } from 'unpdf';
@@ -21,10 +23,16 @@ turndown.addRule('emoji pictures as text', {
 
 /** Fetches a link, and fails with a clear reason if it can't. */
 export async function download(url) {
-  const response = await fetch(url, {
-    signal: AbortSignal.timeout(30_000),
-    headers: { 'user-agent': 'page-reader/1.0' }, // Wikimedia wants a name here
-  });
+  let response;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(30_000),
+      headers: { 'user-agent': 'page-reader/1.0' }, // Wikimedia wants a name here
+    });
+    const isBusy = response.status === 429 || response.status >= 500;
+    if (!isBusy) break;
+    await wait(2000);
+  }
   if (!response.ok) throw new Error(`the website answered ${response.status}`);
   return response;
 }

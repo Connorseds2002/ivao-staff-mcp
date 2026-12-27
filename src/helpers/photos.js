@@ -3,8 +3,6 @@
 // Only public domain photos (also called CC0) are used, because the
 // Intellectual Property Policy (3.A) asks for work that is free from copyright.
 
-import { setTimeout as wait } from 'node:timers/promises';
-
 import { download } from './download.js';
 
 const isFree = 'haswbstatement:P275=Q6938433|P6216=Q19652'; // CC0 or public domain
@@ -41,21 +39,17 @@ async function askCommons(width, question) {
     ...question,
   });
 
-  // Commons often turns programs away for a moment, so try a few times.
-  let reason;
-  for (let attempt = 1; attempt <= 8; attempt++) {
-    const answer = await download(
-      `https://commons.wikimedia.org/w/api.php?${query}`,
-    )
-      .then((response) => response.json())
-      .catch((error) => ({ error: { info: error.message } }));
-    if (!answer.error) return readPhotos(answer);
-    reason = answer.error.info;
-    await wait(2000);
+  const answer = await download(
+    `https://commons.wikimedia.org/w/api.php?${query}`,
+  )
+    .then((response) => response.json())
+    .catch((error) => ({ error: { info: error.message } }));
+  if (answer.error) {
+    throw new Error(
+      `Wikimedia Commons did not answer (${answer.error.info}). Try again in a minute, or use one of the user's own photos.`,
+    );
   }
-  throw new Error(
-    `Wikimedia Commons did not answer (${reason}). Try again in a minute, or use one of the user's own photos.`,
-  );
+  return readPhotos(answer);
 }
 
 const readPhotos = ({ query }) =>
