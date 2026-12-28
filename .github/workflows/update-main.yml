@@ -1,0 +1,108 @@
+# The bot that updates main. GitHub runs it every morning, and after every change
+# on dev or main.
+#
+# It saves the latest pages from IVAO on dev and tests everything. When enough has
+# changed, it opens a pull request from dev to main. Only the owner can merge that.
+name: Update main
+
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  push:
+    branches: [dev, main]
+  # The "Run workflow" button. It opens the pull request right away.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: update-main
+
+jobs:
+  update-main:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Start with everything that is on main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-edit origin/main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Get the latest pages from IVAO
+        run: npm run --silent update > "$RUNNER_TEMP/news.md" && cat "$RUNNER_TEMP/news.md"
+
+      - name: Test everything
+        run: npm test
+
+      - name: Save it on dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add knowledge assets
+          git diff --cached --quiet ||
+            git commit -m 'feat: get the latest pages from IVAO' -m "$(cat "$RUNNER_TEMP/news.md")"
+
+          # As soon as dev has something new, it gets the number of the next version.
+          version() { git show "$1:package.json" | jq -r .version; }
+          if ! git diff --quiet origin/main && [ "$(version HEAD)" = "$(version origin/main)" ]; then
+            new=$(npm version patch --no-git-tag-version)
+            git commit -am "chore: version ${new#v}"
+          fi
+
+          git fetch --quiet origin dev
+          if ! git merge-base --is-ancestor origin/dev HEAD; then
+            echo 'Someone changed dev in the meantime. Their own run takes over.'
+            exit 0
+          fi
+          git push origin HEAD:dev
+          # GitHub doesn't run test.yml for the bot's own changes, so report the test from above.
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
+            -f context=test -f state=success -f description='Tested by the bot' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+      - name: Open a pull request for main if there is enough
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet origin/main; then
+            echo 'main already has everything.'
+            exit 0
+          fi
+          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?base=main&head=$GITHUB_REPOSITORY_OWNER:dev" --jq length)
+          if [ "$open" -gt 0 ]; then
+            echo 'The pull request is already open. New changes on dev show up in it by themselves.'
+            exit 0
+          fi
+
+          # Enough is 300 changed lines, or a change that has waited for a week.
+          # IVAO's own pages don't count as lines, because they can be very long.
+          lines=$(git diff --numstat origin/main -- . ':!knowledge' ':!assets' ':!package*.json' |
+            awk '{ total += $1 + $2 } END { print total + 0 }')
+          oldest=$(git log --no-merges --format=%ct origin/main.. | tail -1)
+          days=$((($(date +%s) - oldest) / 86400))
+          echo "$lines changed lines, and the oldest change has waited for $days days."
+          if [ "$lines" -lt 300 ] && [ "$days" -lt 7 ] && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
+            echo 'That is not enough yet.'
+            exit 0
+          fi
+
+          version=$(jq -r .version package.json)
+          gh pr create --base main --head dev --title "Version $version" --body "\
+          @$GITHUB_REPOSITORY_OWNER, this puts everything from \`dev\` on \`main\`. When you merge it, it becomes version $version and every installed copy updates itself.
+
+          - **Before you merge:** look at **Files changed**. Only you can merge this.
+          - **Not ready yet?** Leave it open. New changes on \`dev\` are added by themselves."

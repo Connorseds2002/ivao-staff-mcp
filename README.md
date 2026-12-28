@@ -11,7 +11,7 @@ You only do this once. After that it updates itself.
 You need [Node.js](https://nodejs.org) (22 or newer), [Git](https://git-scm.com) and Claude Code. Open a terminal (PowerShell on Windows) and paste these one at a time:
 
 ```sh
-git clone https://github.com/Connorseds2002/ivao-staff-mcp.git
+git clone --branch main https://github.com/Connorseds2002/ivao-staff-mcp.git
 cd ivao-staff-mcp
 npm install
 npm run setup
@@ -65,15 +65,23 @@ This is an IVAO project. Use the ivao MCP for branding, rules and code style.
 
 **On your computer:** the first time you use it each day, it gets the newest version from GitHub and compares its rules with IVAO's websites. It tells you which rules changed. If a website is down, it uses the saved copy and says so.
 
-**On GitHub:** every morning, and after every change on `main`, GitHub first gets the latest pages from IVAO and then tests everything. If anything is new, it makes a new version and a [release](https://github.com/Connorseds2002/ivao-staff-mcp/releases) with a list of what changed. The steps are in [`new-version.yml`](.github/workflows/new-version.yml).
+**On GitHub:** every morning a bot saves the latest pages from IVAO and tests everything. They become part of the next version, see [Changing it](#changing-it). Each version has a [release](https://github.com/Connorseds2002/ivao-staff-mcp/releases) with a list of what changed.
 
 **New pages on IVAO's wiki** are added automatically if they are about the rules, Special Operations, Public Relations or events. Internal pages and lists of staff are skipped.
 
 To get everything right now, use `/ivao-refresh`.
 
-**Too many emails from GitHub?** Every change makes a release, and GitHub may email you about each one. At the top of the repository page, choose **Watch > Participating and @mentions** to stop that.
+**Too many emails from GitHub?** At the top of the repository page, choose **Watch > Participating and @mentions**. The owner still gets one when a new version is ready.
 
 ## Changing it
+
+There are two branches. `dev` collects the changes, and `main` is what everyone has installed.
+
+1. **You open a pull request to `dev`.** Anyone can do this. The easiest way is the pencil at the top of a file on GitHub. GitHub picks `dev` and tests your change by itself.
+2. **A bot opens a pull request from `dev` to `main`** when there is enough for a new version: 300 changed lines, or a change that has waited for a week.
+3. **The owner merges it.** Nobody else can. GitHub then makes a release, and everyone gets the new version automatically.
+
+**Can't wait?** The owner can open [Update main](https://github.com/Connorseds2002/ivao-staff-mcp/actions/workflows/update-main.yml) and press **Run workflow**. The bot then opens its pull request right away.
 
 | You want to                     | Do this                                                                                             |
 | ------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -81,17 +89,17 @@ To get everything right now, use `/ivao-refresh`.
 | Change what a command does      | Edit its file in [`guides`](guides). It is plain English, no code                                   |
 | Add a page from another website | Add one line to [`src/sources.js`](src/sources.js) and run `npm run update`                         |
 
-Run `git pull` before you start, because GitHub adds its own changes. When you are done, push to `main`. GitHub makes the new version, and everyone gets it automatically.
+On your own computer, run `git switch dev` and `git pull` before you start, because the bot adds its own changes.
 
 You can also ask Claude Code to do all of this for you: open it in this folder and say what you want to change.
 
 ## Sharing it with other staff
 
-This repository is private. To give someone access, add them on GitHub under **Settings > Collaborators**. They install it with the same four lines.
+Send them the link to this page. They install it with the same four lines.
 
-**Only add people you trust.** Every installed copy updates itself from `main`, so whoever can change `main` can change what runs on everyone's computer. On a personal GitHub account every collaborator can do that. To let people use it without changing it, move the repository to a free GitHub organization and give them read access there.
+**Only the owner can change `main`.** Every installed copy updates itself from it, so whoever can change `main` can change what runs on everyone's computer. If you are the owner, look at **Files changed** before you merge the bot's pull request.
 
-Before you make it public, ask HQ. It contains IVAO's logos and copies of IVAO's pages.
+This repository is public, and it contains IVAO's logos and copies of IVAO's public pages. If HQ doesn't want that, make it private again under **Settings > General**. GitHub then only protects the branches if you have GitHub Pro.
 
 ## What is where
 
@@ -103,6 +111,7 @@ Before you make it public, ask HQ. It contains IVAO's logos and copies of IVAO's
 | `src/tools`   | One file for each thing Claude can do                               |
 | `src/helpers` | Code that is shared. If something breaks, fix it here once          |
 | `test`        | Checks that everything still works. Run them with `npm test`        |
+| `.github`     | What GitHub does by itself: the tests, the bot and the releases     |
 
 ## Good to know
 

@@ -1,15 +1,11 @@
-# GitHub runs this by itself: every morning, and after every change on main.
+# GitHub runs this after every change on main.
 #
-# It gets the latest pages from IVAO and tests everything. If anything is new, it
-# makes a new version and a release. Installed copies then update themselves.
+# It makes a release that lists what is new. Installed copies then update themselves.
 name: New version
 
 on:
-  schedule:
-    - cron: '23 4 * * *'
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,47 +19,24 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
           fetch-depth: 0
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
 
-      - name: Get the latest pages from IVAO
-        run: npm run --silent update > "$RUNNER_TEMP/news.md" && cat "$RUNNER_TEMP/news.md"
-
-      - name: Test everything
-        run: npm test
-
-      - name: Make a new version if anything changed
+      - name: Make a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add knowledge assets
-          git diff --cached --quiet || git commit -m 'feat: get the latest pages from IVAO'
-
-          last=$(git describe --tags --abbrev=0 2>/dev/null || true)
-          if [ -n "$last" ] && git diff --quiet "$last"; then
-            echo 'Nothing changed since the last version.'
+          new="v$(jq -r .version package.json)"
+          if git rev-parse --quiet --verify "refs/tags/$new"; then
+            echo "There already is a release for $new."
             exit 0
           fi
 
+          last=$(git describe --tags --abbrev=0)
+          pages=$(git log --grep='^feat: get the latest pages from IVAO' --format=%b "$last..")
           {
             echo '## New in this version'
-            git log --no-merges --format='- %s' ${last:+"$last.."}HEAD | sed -E 's/^- [a-z]+: /- /'
-            printf '\n## Pages from IVAO\n\n'
-            cat "$RUNNER_TEMP/news.md"
+            git log --no-merges --invert-grep --grep='^chore: version' --format='- %s' "$last.." |
+              sed -E 's/^- [a-z]+: /- /'
+            [ -z "$pages" ] || printf '\n## Pages from IVAO\n\n%s\n' "$pages"
           } > "$RUNNER_TEMP/notes.md"
-          new=$(npm version patch -m 'chore: version %s')
-
-          git fetch --quiet origin main
-          if ! git merge-base --is-ancestor origin/main HEAD; then
-            echo 'Someone pushed in the meantime. Their own run makes the new version.'
-            exit 0
-          fi
-          git push --follow-tags
-          gh release create "$new" --title "$new" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "$new" --target "$GITHUB_SHA" --title "$new" --notes-file "$RUNNER_TEMP/notes.md"
