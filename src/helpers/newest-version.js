@@ -1,6 +1,6 @@
 // Keeps this MCP itself up to date, so it only has to be installed once.
 // GitHub makes the new versions, see .github/workflows/new-version.yml.
-// It always follows main, because only the owner can change that branch.
+// It always follows main, because nothing gets in there without the owner.
 
 import { exec } from 'node:child_process';
 import fs from 'node:fs';

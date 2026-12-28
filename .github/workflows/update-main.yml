@@ -2,7 +2,7 @@
 # on dev or main.
 #
 # It saves the latest pages from IVAO on dev and tests everything. When enough has
-# changed, it opens a pull request from dev to main. Only the owner can merge that.
+# changed, it opens a pull request from dev to main, for the owner to approve.
 name: Update main
 
 on:
@@ -68,11 +68,15 @@ jobs:
             echo 'Someone changed dev in the meantime. Their own run takes over.'
             exit 0
           fi
-          git push origin HEAD:dev
-          # GitHub doesn't run test.yml for the bot's own changes, so report the test from above.
+
+          # dev only accepts tested commits, and GitHub doesn't run test.yml for the bot.
+          # So the bot reports the test from above, on a branch of its own.
+          git push --force origin HEAD:refs/heads/bot
           gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
             -f context=test -f state=success -f description='Tested by the bot' \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          git push origin HEAD:dev
+          git push origin --delete bot
 
       - name: Open a pull request for main if there is enough
         env:
@@ -92,7 +96,7 @@ jobs:
           # IVAO's own pages don't count as lines, because they can be very long.
           lines=$(git diff --numstat origin/main -- . ':!knowledge' ':!assets' ':!package*.json' |
             awk '{ total += $1 + $2 } END { print total + 0 }')
-          oldest=$(git log --no-merges --format=%ct origin/main.. | tail -1)
+          oldest=$(git log --first-parent --format=%ct origin/main.. | tail -1)
           days=$((($(date +%s) - oldest) / 86400))
           echo "$lines changed lines, and the oldest change has waited for $days days."
           if [ "$lines" -lt 300 ] && [ "$days" -lt 7 ] && [ "$GITHUB_EVENT_NAME" != workflow_dispatch ]; then
@@ -104,5 +108,5 @@ jobs:
           gh pr create --base main --head dev --title "Version $version" --body "\
           @$GITHUB_REPOSITORY_OWNER, this puts everything from \`dev\` on \`main\`. When you merge it, it becomes version $version and every installed copy updates itself.
 
-          - **Before you merge:** look at **Files changed**. Only you can merge this.
-          - **Not ready yet?** Leave it open. New changes on \`dev\` are added by themselves."
+          - **Ready?** Look at **Files changed**, approve it there, and merge. Nobody else can approve this.
+          - **Not yet?** Leave it open. New changes on \`dev\` are added by themselves."

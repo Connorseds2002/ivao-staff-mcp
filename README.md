@@ -79,7 +79,7 @@ There are two branches. `dev` collects the changes, and `main` is what everyone 
 
 1. **You open a pull request to `dev`.** Anyone can do this. The easiest way is the pencil at the top of a file on GitHub. GitHub picks `dev` and tests your change by itself.
 2. **A bot opens a pull request from `dev` to `main`** when there is enough for a new version: 300 changed lines, or a change that has waited for a week.
-3. **The owner merges it.** Nobody else can. GitHub then makes a release, and everyone gets the new version automatically.
+3. **The owner approves and merges it.** Nobody else can approve it. GitHub then makes a release, and everyone gets the new version automatically.
 
 **Can't wait?** The owner can open [Update main](https://github.com/Connorseds2002/ivao-staff-mcp/actions/workflows/update-main.yml) and press **Run workflow**. The bot then opens its pull request right away.
 
@@ -97,7 +97,7 @@ You can also ask Claude Code to do all of this for you: open it in this folder a
 
 Send them the link to this page. They install it with the same four lines.
 
-**Only the owner can change `main`.** Every installed copy updates itself from it, so whoever can change `main` can change what runs on everyone's computer. If you are the owner, look at **Files changed** before you merge the bot's pull request.
+**Nothing gets into `main` without the owner's approval.** Every installed copy updates itself from it, so whoever can change `main` can change what runs on everyone's computer. If you are the owner, look at **Files changed** before you approve the bot's pull request.
 
 This repository is public, and it contains IVAO's logos and copies of IVAO's public pages. If HQ doesn't want that, make it private again under **Settings > General**. GitHub then only protects the branches if you have GitHub Pro.
 
