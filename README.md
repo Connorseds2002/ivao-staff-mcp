@@ -81,6 +81,8 @@ There are two branches. `dev` collects the changes, and `main` is what everyone 
 2. **A bot opens a pull request from `dev` to `main`** when there is enough for a new version: 300 changed lines, or a change that has waited for a week.
 3. **The owner approves and merges it.** Nobody else can approve it. GitHub then makes a release, and everyone gets the new version automatically.
 
+**The version number only changes on `main`.** `dev` counts on from there: after 1.0.9 come 1.0.9-next1, 1.0.9-next2 and so on, until the next merge into `main` makes it 1.0.10.
+
 **Can't wait?** The owner can open [Update main](https://github.com/Connorseds2002/ivao-staff-mcp/actions/workflows/update-main.yml) and press **Run workflow**. The bot then opens its pull request right away.
 
 | You want to                     | Do this                                                                                             |
