@@ -1,0 +1,33 @@
+# Only needed once, and removed afterwards. The very first commit was cleaned, so the
+# old version tags have to move to the cleaned commits. Their files stay the same.
+name: Clean old tags
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean-old-tags:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Move the tags
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          tags=()
+          for version in 1.0.{1..7}; do
+            commit=$(git log --format=%H --grep="^chore: version $version\$" origin/main)
+            # Stop here if the files are not exactly the same.
+            [ "$(git rev-parse "v$version^{tree}")" = "$(git rev-parse "$commit^{tree}")" ]
+            git tag --force --annotate --message "chore: version $version" "v$version" "$commit"
+            tags+=("v$version")
+          done
+          git push --force origin "${tags[@]}"
+      - name: Check that the old first commit is gone from every branch and tag
+        run: '[ "$(git rev-list --max-parents=0 --all | wc -l)" -eq 1 ]'
