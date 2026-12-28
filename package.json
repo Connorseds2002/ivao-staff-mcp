@@ -1,6 +1,6 @@
 {
   "name": "ivao-staff-mcp",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": true,
   "description": "MCP for IVAO staff: rules, Special Operations, branding, coding style and public relations",
   "type": "module",
