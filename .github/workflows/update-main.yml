@@ -56,13 +56,6 @@ jobs:
           git diff --cached --quiet ||
             git commit -m 'feat: get the latest pages from IVAO' -m "$(cat "$RUNNER_TEMP/news.md")"
 
-          # As soon as dev has something new, it gets the number of the next version.
-          version() { git show "$1:package.json" | jq -r .version; }
-          if ! git diff --quiet origin/main && [ "$(version HEAD)" = "$(version origin/main)" ]; then
-            new=$(npm version patch --no-git-tag-version)
-            git commit -am "chore: version ${new#v}"
-          fi
-
           git fetch --quiet origin dev
           if ! git merge-base --is-ancestor origin/dev HEAD; then
             echo 'Someone changed dev in the meantime. Their own run takes over.'
@@ -71,9 +64,10 @@ jobs:
 
           # dev only accepts tested commits, and GitHub doesn't run test.yml for the bot.
           # So the bot reports the test from above, on a branch of its own.
+          version=$(node -e "import('./src/helpers/newest-version.js').then((it) => console.log(it.version()))")
           git push --force origin HEAD:refs/heads/bot
           gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
-            -f context=test -f state=success -f description='Tested by the bot' \
+            -f context=test -f state=success -f description="Tested by the bot: version $version" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           git push origin HEAD:dev
           git push origin --delete bot
@@ -94,7 +88,7 @@ jobs:
 
           # Enough is 300 changed lines, or a change that has waited for a week.
           # IVAO's own pages don't count as lines, because they can be very long.
-          lines=$(git diff --numstat origin/main -- . ':!knowledge' ':!assets' ':!package*.json' |
+          lines=$(git diff --numstat origin/main -- . ':!knowledge' ':!assets' ':!package-lock.json' |
             awk '{ total += $1 + $2 } END { print total + 0 }')
           oldest=$(git log --first-parent --format=%ct origin/main.. | tail -1)
           days=$((($(date +%s) - oldest) / 86400))
@@ -104,9 +98,10 @@ jobs:
             exit 0
           fi
 
-          version=$(jq -r .version package.json)
-          gh pr create --base main --head dev --title "Version $version" --body "\
-          @$GITHUB_REPOSITORY_OWNER, this puts everything from \`dev\` on \`main\`. When you merge it, it becomes version $version and every installed copy updates itself.
+          last=$(git describe --tags --abbrev=0 origin/main)
+          next="${last%.*}.$((${last##*.} + 1))"
+          gh pr create --base main --head dev --title "Version ${next#v}" --body "\
+          @$GITHUB_REPOSITORY_OWNER, this puts everything from \`dev\` on \`main\`. When you merge it, it becomes version ${next#v} and every installed copy updates itself.
 
           - **Ready?** Look at **Files changed**, approve it there, and merge. Nobody else can approve this.
           - **Not yet?** Leave it open. New changes on \`dev\` are added by themselves."

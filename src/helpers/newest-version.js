@@ -2,7 +2,7 @@
 // GitHub makes the new versions, see .github/workflows/new-version.yml.
 // It always follows main, because nothing gets in there without the owner.
 
-import { exec } from 'node:child_process';
+import { exec, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { promisify } from 'node:util';
 
@@ -17,8 +17,23 @@ const run = (command) =>
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, // never wait for a password
   });
 
-export const version = () =>
-  JSON.parse(fs.readFileSync(inMcp('package.json'), 'utf8')).version;
+/** "1.0.9" on main. On dev it counts on from there: "1.0.9-next1", "1.0.9-next2". */
+export function version(folder = inMcp()) {
+  const git = (...words) =>
+    execFileSync('git', words, {
+      cwd: folder,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    }).trim();
+  try {
+    const last = git('describe', '--tags', '--abbrev=0');
+    const range = `${last}..HEAD`;
+    const changes = git('rev-list', '--count', '--first-parent', range);
+    return last.replace('v', '') + (changes === '0' ? '' : `-next${changes}`);
+  } catch {
+    return 'unknown'; // it was not installed with git
+  }
+}
 
 /** Gets the newest version from GitHub. Returns a line about it, if there is news. */
 export const getNewestVersion = () =>
