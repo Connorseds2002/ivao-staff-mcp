@@ -4,6 +4,10 @@ An add-on for [Claude Code](https://code.claude.com) that knows IVAO's rules, Sp
 
 **It only does something when you call it.** Installing it does not change your other projects.
 
+[![Sample event banners made with this MCP](examples/banners/overview.jpg)](examples)
+
+**[See more examples](examples)** of what it makes.
+
 ## Install it
 
 You only do this once. After that it updates itself.
@@ -113,6 +117,7 @@ This repository is public, and it contains IVAO's logos and copies of IVAO's pub
 | `assets`      | IVAO's logos, colours and fonts                                     |
 | `src/tools`   | One file for each thing Claude can do                               |
 | `src/helpers` | Code that is shared. If something breaks, fix it here once          |
+| `examples`    | Pictures of what it makes, for people who visit this page           |
 | `test`        | Checks that everything still works. Run them with `npm test`        |
 | `.github`     | What GitHub does by itself: the tests, the bot and the releases     |
 
